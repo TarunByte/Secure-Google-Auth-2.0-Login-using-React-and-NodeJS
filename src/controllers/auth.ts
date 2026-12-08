@@ -15,7 +15,7 @@ import { oauth2Client } from "@/libs/oauth2Client";
  */
 import type { Request, Response } from "express";
 
-export const googleAuth = async (req: Request, res: Response) => {
+export const googleAuth = (req: Request, res: Response) => {
   const state = crypto.randomBytes(32).toString("hex");
 
   req.session.state = state;

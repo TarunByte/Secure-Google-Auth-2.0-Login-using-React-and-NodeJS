@@ -37,6 +37,17 @@ app.use(
   express.json(),
   helmet(),
   cookieParser(),
+  session({
+    secret: common.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      secure: common.IS_PRODUCTION,
+      sameSite: "lax",
+      maxAge: 36e5,
+    },
+  }),
 );
 
 // Immediately Invoked Async Function to initialize the application
@@ -103,5 +114,5 @@ const serverTermination = async (signal: NodeJS.Signals): Promise<void> => {
 };
 
 // Listen for termination signal and trigger graceful shutdown
-process.on("SIGTERM", serverTermination);
 process.on("SIGINT", serverTermination);
+process.on("SIGTERM", serverTermination);
