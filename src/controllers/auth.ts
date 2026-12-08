@@ -22,7 +22,7 @@ export const googleAuth = async (req: Request, res: Response) => {
 
   const authorizationUrl = oauth2Client.generateAuthUrl({
     access_type: "offline",
-    scope: googleAuthCreds.SCROPES,
+    scope: googleAuthCreds.SCOPES,
     include_granted_scopes: true,
     state,
   });

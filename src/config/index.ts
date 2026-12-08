@@ -9,7 +9,7 @@ export const googleAuthCreds = {
   CLIENT_ID: process.env.GOOGLE_CLIENT_ID as string,
   CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET as string,
   REDIRECT_URL: process.env.GOOGLE_CLIENT_REDIRECT_URL as string,
-  SCROPES: [
+  SCOPES: [
     "https://www.googleapis.com/auth/userinfo.email",
     "https://www.googleapis.com/auth/userinfo.profile",
   ],
