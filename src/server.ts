@@ -10,6 +10,7 @@ import cookieParser from "cookie-parser";
 /**
  * Custom modules
  */
+import { connectDb, diconnectsDb } from "@/libs/mongoose";
 
 /**
  * Routes
@@ -54,6 +55,7 @@ app.use(
 (async function (): Promise<void> {
   try {
     // Establish a connection to the MongoDB database
+    await connectDb();
 
     // Register application routes under the root path
     app.use("/api/v1", router);
@@ -98,6 +100,8 @@ app.use(
 const serverTermination = async (signal: NodeJS.Signals): Promise<void> => {
   try {
     // Disconnect from the MongoDB database
+    await diconnectsDb();
+
     // Log a warning indicating the server is shutting down
     console.info("Server shutdown", signal);
 

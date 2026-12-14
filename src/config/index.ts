@@ -26,3 +26,7 @@ export const common = {
   ACCESS_TOKEN_MAX_AGE: process.env.ACCESS_TOKEN_MAX_AGE as string,
   REFRESH_TOKEN_MAX_AGE: process.env.REFRESH_TOKEN_MAX_AGE as string,
 };
+
+export const db = {
+  MONGO_URI: process.env.MONGO_URI as string,
+};
