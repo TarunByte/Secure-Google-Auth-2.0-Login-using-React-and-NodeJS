@@ -11,9 +11,22 @@ import { googleAuthCreds } from "@/config";
 import { oauth2Client } from "@/libs/oauth2Client";
 
 /**
+ * Services
+ */
+import { createUser } from "@/services/user";
+
+/**
+ * Models
+ */
+import { User } from "@/models/user";
+
+/**
  * Types
  */
+
 import type { Request, Response } from "express";
+import type { IUser } from "@/models/user";
+import { createTracing } from "trace_events";
 
 export const googleAuth = (req: Request, res: Response) => {
   const state = crypto.randomBytes(32).toString("hex");
@@ -77,5 +90,35 @@ export const googleAuthCallback = async (req: Request, res: Response) => {
     console.error("Didn't get necessary user info from google");
     return res.sendStatus(500);
   }
-  console.log(userInfo);
+
+  const userExist = await User.exists({
+    email: userInfo.emailAddresses[0].value,
+  });
+
+  let userId = userExist?._id;
+
+  if (!userExist) {
+    try {
+      const user: IUser = {
+        name: {
+          first: userInfo.names[0].givenName,
+          last: userInfo.names[0].familyName ?? "",
+        },
+        email: userInfo.emailAddresses[0].value,
+        photo: {
+          url: userInfo.photos[0].url,
+        },
+      };
+      const newUser = await createUser(user);
+      userId = newUser?._id;
+    } catch (err) {
+      console.error("Error creating new user", err);
+    }
+  }
+
+  // Guard against issuing tokens without a resolved user id.
+  if (!userId) {
+    console.error("Unable to resolve user id for token creation");
+    return res.sendStatus(500);
+  }
 };
