@@ -9,11 +9,13 @@ import { google } from "googleapis";
  */
 import { googleAuthCreds } from "@/config";
 import { oauth2Client } from "@/libs/oauth2Client";
+import { common } from "@/config";
 
 /**
  * Services
  */
 import { createUser } from "@/services/user";
+import { createTokens } from "@/services/tokens";
 
 /**
  * Models
@@ -111,6 +113,7 @@ export const googleAuthCallback = async (req: Request, res: Response) => {
       };
       const newUser = await createUser(user);
       userId = newUser?._id;
+      console.log(newUser);
     } catch (err) {
       console.error("Error creating new user", err);
     }
@@ -121,4 +124,21 @@ export const googleAuthCallback = async (req: Request, res: Response) => {
     console.error("Unable to resolve user id for token creation");
     return res.sendStatus(500);
   }
+
+  const tokens = createTokens({ userId });
+
+  res.cookie("access_token", tokens.access_token, {
+    secure: common.IS_PRODUCTION,
+    sameSite: "lax",
+    maxAge: Number(common.ACCESS_TOKEN_MAX_AGE),
+  });
+
+  res.cookie("refresh_token", tokens.refresh_token, {
+    httpOnly: true,
+    secure: common.IS_PRODUCTION,
+    sameSite: "lax",
+    maxAge: Number(common.REFRESH_TOKEN_MAX_AGE),
+  });
+
+  res.redirect(`${common.CLIENT_URL}/app`);
 };
