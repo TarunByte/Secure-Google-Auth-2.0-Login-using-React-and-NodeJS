@@ -49,6 +49,7 @@ export const getMe = async (req: Request, res: Response) => {
     return;
   }
 
+  // Getting current user
   try {
     const me = await getUser(userId);
 
