@@ -19,3 +19,14 @@ export const createUser = async (user: IUser) => {
     console.log(`Error creating new user: ${reason}`);
   }
 };
+
+export const getUser = async (userId: Types.ObjectId) => {
+  try {
+    const user = await User.findById(userId);
+
+    return user;
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
+    throw new Error(`Error getting user with id: ${userId} ${reason}`);
+  }
+};
